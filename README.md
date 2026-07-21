@@ -37,12 +37,14 @@ source venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
-
+```
+---
 
 <div align="center">
 
+
 # English version 
-## under construction 
+currently under construction 
 
 </div>
 
