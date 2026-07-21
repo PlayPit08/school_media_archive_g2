@@ -1,3 +1,9 @@
+<div align="center">
+
+# Русская версия:
+
+</div>
+
 # Школьный фото-видео архив
 
 Веб-приложение для хранения и организации школьных медиаматериалов.
@@ -14,7 +20,13 @@
  - HTML/CSS
 
 ## Статус проекта
- - Проект закрыт, защита проведена успешно
+ - Работа ведётся
+
+## Текущие задачи
+ - Почистить requirements.txt
+ - Добавить кнопку, временно закрывающую регистрацию
+ - Превратить ветку "prototype_alpha" в рабочую демоверсию
+ - Выложить в интернет "prototype_alpha"
 
 ## Установка
 ```bash
@@ -25,3 +37,12 @@ source venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
+
+
+<div align="center">
+
+# English version 
+## under construction 
+
+</div>
+
