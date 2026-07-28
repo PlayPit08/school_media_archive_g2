@@ -6,7 +6,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django import forms
 from django.contrib.auth.models import User
-from .models import YearAlbum, SchoolClass, EventAlbum, Photo
+from django.contrib.auth.decorators import login_required, user_passes_test
+from .models import YearAlbum, SchoolClass, EventAlbum, Photo, SiteSettings
 from .forms import YearAlbumForm, SchoolClassForm, EventAlbumForm, PhotoUploadForm
 
 def home(request):
@@ -454,24 +455,38 @@ def login_view(request):
             messages.error(request, 'Неверный логин или пароль')
     return render(request, 'media_archive/login.html')
 
+
 def register_view(request):
+    # Получаем настройки регистрации
+    site_settings, created = SiteSettings.objects.get_or_create(id=1)
+
+    # Если регистрация закрыта, показываем сообщение
+    if not site_settings.registration:
+        return render(request, 'media_archive/register.html', {
+            'registration': False
+        })
+
+    # Если регистрация открыта, обрабатываем форму
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
         password1 = request.POST.get('password1', '')
         password2 = request.POST.get('password2', '')
+
         if not username or not password1 or not password2:
             messages.error(request, 'Все поля должны быть заполнены.')
-            return render(request, 'media_archive/register.html')
+            return render(request, 'media_archive/register.html', {'registration': True})
+
         if password1 != password2:
             messages.error(request, 'Пароли не совпадают.')
-            return render(request, 'media_archive/register.html')
+            return render(request, 'media_archive/register.html', {'registration': True})
+
         try:
             if User.objects.filter(username=username).exists():
                 messages.error(request, 'Пользователь с таким именем уже существует.')
-                return render(request, 'media_archive/register.html')
-            # Создаем пользователя с пустыми полями
+                return render(request, 'media_archive/register.html', {'registration': True})
+
             user = User.objects.create_user(
-                username=username, 
+                username=username,
                 password=password1,
                 email='',
                 first_name='',
@@ -482,7 +497,8 @@ def register_view(request):
             return redirect('home')
         except Exception as e:
             messages.error(request, f'Ошибка регистрации: {str(e)}')
-    return render(request, 'media_archive/register.html')
+
+    return render(request, 'media_archive/register.html', {'registration': True})
 
 def logout_view(request):
     logout(request)
@@ -491,19 +507,29 @@ def logout_view(request):
 
 @login_required
 def moderation_dashboard(request):
-    if not request.user.is_staff and not request.user.is_superuser:
-        messages.error(request, 'У вас нет прав для доступа к модерации')
+    # Проверка прав (только staff и superuser)
+    if not (request.user.is_staff or request.user.is_superuser):
+        messages.error(request, 'У вас нет доступа к панели модерации.')
         return redirect('home')
-    pending_years = YearAlbum.objects.filter(status='pending')
-    pending_classes = SchoolClass.objects.filter(status='pending')
-    pending_events = EventAlbum.objects.filter(status='pending')
-    pending_photos = Photo.objects.filter(status='pending').order_by('uploaded_at')
-    return render(request, 'media_archive/moderation_dashboard.html', {
+    
+    # Получаем объекты на модерации
+    pending_years = YearAlbum.objects.filter(status='pending').order_by('-created_at')
+    pending_classes = SchoolClass.objects.filter(status='pending').order_by('-created_at')
+    pending_events = EventAlbum.objects.filter(status='pending').order_by('-created_at')
+    pending_photos = Photo.objects.filter(status='pending').order_by('-uploaded_at')
+    
+    # Получаем настройки регистрации
+    site_settings, created = SiteSettings.objects.get_or_create(id=1)
+    
+    context = {
         'pending_years': pending_years,
         'pending_classes': pending_classes,
         'pending_events': pending_events,
         'pending_photos': pending_photos,
-    })
+        'registration': site_settings.registration,  # Используем site_settings
+    }
+    
+    return render(request, 'media_archive/moderation_dashboard.html', context)
 
 @login_required
 def confirm_moderation(request, action, object_type, object_id):
@@ -613,3 +639,16 @@ def debug_home(request):
     for year in years:
         response += f"- {year.year} (ID: {year.id})<br>"
     return HttpResponse(response)
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def toggle_registration(request):
+    if request.method == 'POST':
+        site_settings, created = SiteSettings.objects.get_or_create(id=1)
+        site_settings.registration = not site_settings.registration
+        site_settings.save()
+
+        status = "открыта" if site_settings.registration else "закрыта"
+        messages.success(request, f'Регистрация успешно {status}!')
+
+    return redirect('moderation_dashboard')

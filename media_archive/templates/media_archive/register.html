@@ -7,7 +7,9 @@
     <div class="auth-card">
         <h1 class="auth-title">Регистрация</h1>
 
-        <form method="post">
+        {% if registration %}
+        <!-- Форма регистрации доступна -->
+        <form method="post" id="registerForm">
             {% csrf_token %}
 
             {% if messages %}
@@ -47,7 +49,7 @@
                        autocomplete="new-password">
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block">
+            <button type="submit" class="btn btn-primary btn-block" id="registerButton">
                 Зарегистрироваться
             </button>
         </form>
@@ -58,6 +60,21 @@
                 Войти
             </a>
         </div>
+
+        {% else %}
+        <!-- Регистрация закрыта -->
+        <div style="text-align: center; padding: 20px 10px;">
+            <div style="font-size: 48px; margin-bottom: 20px;">🔒</div>
+            <h3 style="color: #e67e22; margin-bottom: 15px;">Регистрация временно недоступна</h3>
+            <p style="color: #666; line-height: 1.6; margin-bottom: 25px;">
+                В данный момент регистрация новых пользователей приостановлена.<br>
+                Пожалуйста, обратитесь к администратору сайта.
+            </p>
+            <a href="{% url 'login' %}" class="btn btn-primary" style="display: inline-block; padding: 12px 30px; text-decoration: none;">
+                Вернуться ко входу
+            </a>
+        </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

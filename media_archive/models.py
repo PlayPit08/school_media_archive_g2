@@ -242,3 +242,16 @@ class Photo(models.Model):
     @property
     def is_pending(self):
         return self.status == 'pending'
+
+class SiteSettings(models.Model):
+    registration = models.BooleanField(
+        default=False,
+        verbose_name="Регистрация включена"
+    )
+
+    class Meta:
+        verbose_name = "Настройка сайта"
+        verbose_name_plural = "Настройки сайта"
+
+    def __str__(self):
+        return f"Регистрация: {'Включена' if self.registration else 'Отключена'}"

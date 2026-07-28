@@ -28,4 +28,5 @@ urlpatterns = [
     path('event/<int:event_id>/delete/', views.delete_event, name='delete_event'),
     path('photo/<int:photo_id>/delete/', views.delete_photo, name='delete_photo'),
     path('debug/', views.debug_home, name='debug_home'),
+    path('toggle-registration/', views.toggle_registration, name='toggle_registration'),
 ]
